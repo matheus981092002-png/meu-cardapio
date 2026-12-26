@@ -1,16 +1,56 @@
-# React + Vite
+# 🍔 Meu Cardápio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Cardápio digital para lanchonetes e restaurantes. O cliente abre um link, vê os itens com foto, descrição e preço, monta o pedido, informa nome, endereço e forma de pagamento, e o pedido chega prontinho e organizado no WhatsApp da loja, já com a taxa de entrega somada.
 
-Currently, two official plugins are available:
+## 🔗 Demonstração
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**[apptestedomatheus.netlify.app](https://apptestedomatheus.netlify.app)**
 
-## React Compiler
+## ✨ O que o app tem
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Catálogo de produtos com foto, descrição completa, avaliação e tempo de preparo
+- Selo de produto popular
+- Busca por nome e filtro por categorias
+- Janelinha de detalhes ao clicar no produto
+- Pedido com quantidades, subtotal, taxa de entrega e total
+- Dados do cliente: nome, endereço, forma de pagamento e observação
+- Envio do pedido organizado para o WhatsApp da loja
+- Modo claro e modo escuro
+- Visual com efeito 3D nos cartões
+- Pedido e tema salvos no navegador
+- Layout responsivo, funciona bem no celular e no computador
 
-## Expanding the Oxlint configuration
+## 🛠️ Tecnologias
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- [React](https://react.dev)
+- [Vite](https://vite.dev)
+- [Tailwind CSS](https://tailwindcss.com)
+- [Lucide](https://lucide.dev) (ícones)
+
+## ▶️ Como rodar no computador
+
+```bash
+npm install
+npm run dev
+```
+
+Depois abra o endereço que aparecer no terminal, geralmente `http://localhost:5173`.
+
+Para gerar a versão final de publicação:
+
+```bash
+npm run build
+```
+
+## 📁 Organização do código
+
+- `src/App.jsx` — tela principal e lógica do pedido
+- `src/data/pratos.js` — produtos, preços, descrições e categorias
+- `src/data/loja.js` — dados da loja: nome, WhatsApp e taxa de entrega
+- `src/index.css` — estilos e efeito 3D
+
+Para adaptar para outro negócio, basta trocar os dados em `src/data/loja.js` e `src/data/pratos.js`.
+
+## 👨‍💻 Autor
+
+Feito por **Matheus**, como projeto de estudo e modelo vendável de cardápio digital para negócios locais.
