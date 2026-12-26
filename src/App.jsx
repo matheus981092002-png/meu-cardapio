@@ -239,13 +239,18 @@ function App() {
                   >
                     <button
                       onClick={() => setPratoSelecionado(prato)}
-                      className="block w-full h-36 overflow-hidden cursor-pointer"
+                      className="relative block w-full h-36 overflow-hidden cursor-pointer"
                     >
                       <img
                         src={prato.imagem}
                         alt={prato.nome}
                         className="w-full h-full object-cover hover:scale-105 transition duration-300"
                       />
+                      {prato.popular && (
+                        <span className="absolute top-3 left-3 bg-white/90 text-gray-900 text-xs font-bold px-2 py-1 rounded-full shadow">
+                          Popular
+                        </span>
+                      )}
                     </button>
 
                     <div className="p-5">
@@ -259,6 +264,20 @@ function App() {
                       <p className="text-gray-500 dark:text-gray-400 mt-1">
                         {prato.descricao}
                       </p>
+
+                      <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-3">
+                        <span className="flex items-center gap-1 font-bold text-gray-700 dark:text-gray-200">
+                          <Star
+                            size={14}
+                            className="text-yellow-500 fill-yellow-500"
+                          />
+                          {prato.avaliacao}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Clock size={14} />
+                          {prato.tempo}
+                        </span>
+                      </div>
 
                       <div className="flex items-center justify-between mt-5">
                         <span className="font-bold text-gray-900 dark:text-white">
@@ -365,6 +384,11 @@ function App() {
                 alt={pratoSelecionado.nome}
                 className="absolute inset-0 w-full h-full object-cover"
               />
+              {pratoSelecionado.popular && (
+                <span className="absolute top-3 left-3 bg-white/90 text-gray-900 text-xs font-bold px-2 py-1 rounded-full shadow">
+                  Popular
+                </span>
+              )}
               <button
                 onClick={() => setPratoSelecionado(null)}
                 className="absolute top-3 right-3 z-10 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 rounded-full p-2 shadow hover:bg-gray-50 dark:hover:bg-gray-800 transition active:scale-95"
@@ -384,6 +408,20 @@ function App() {
               <p className="text-gray-500 dark:text-gray-400 mt-2">
                 {pratoSelecionado.descricao}
               </p>
+
+              <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-3">
+                <span className="flex items-center gap-1 font-bold text-gray-700 dark:text-gray-200">
+                  <Star
+                    size={14}
+                    className="text-yellow-500 fill-yellow-500"
+                  />
+                  {pratoSelecionado.avaliacao}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Clock size={14} />
+                  {pratoSelecionado.tempo}
+                </span>
+              </div>
 
               <div className="flex items-center justify-between mt-6">
                 <span className="text-xl font-bold text-gray-900 dark:text-white">
