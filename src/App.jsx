@@ -33,6 +33,16 @@ function App() {
   })
   const [pratoSelecionado, setPratoSelecionado] = useState(null)
   const [aviso, setAviso] = useState(null)
+  const [cliente, setCliente] = useState(() => {
+    try {
+      const clienteSalvo = localStorage.getItem("meu-cardapio-cliente")
+      return clienteSalvo
+        ? JSON.parse(clienteSalvo)
+        : { nome: "", endereco: "", pagamento: "Pix", observacao: "" }
+    } catch {
+      return { nome: "", endereco: "", pagamento: "Pix", observacao: "" }
+    }
+  })
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", temaEscuro)
@@ -48,6 +58,13 @@ function App() {
       JSON.stringify(pedido)
     )
   }, [pedido])
+
+  useEffect(() => {
+    localStorage.setItem(
+      "meu-cardapio-cliente",
+      JSON.stringify(cliente)
+    )
+  }, [cliente])
 
   useEffect(() => {
     if (!aviso) return
@@ -75,10 +92,12 @@ function App() {
     (soma, item) => soma + item.quantidade,
     0
   )
-  const total = pedido.reduce(
+  const subtotal = pedido.reduce(
     (soma, item) => soma + item.preco * item.quantidade,
     0
   )
+  const taxaEntrega = pedido.length > 0 ? loja.taxaEntrega : 0
+  const total = subtotal + taxaEntrega
 
   function adicionar(prato) {
     setMensagem("")
@@ -129,6 +148,15 @@ function App() {
   }
 
   function finalizar() {
+    if (!cliente.nome.trim() || !cliente.endereco.trim()) {
+      setMensagem("Preencha seu nome e endereço para enviar o pedido.")
+      setAviso({
+        id: Date.now(),
+        texto: "Preencha seu nome e endereço",
+      })
+      return
+    }
+
     const linhas = pedido.map((item) => {
       const subtotalItem = (item.preco * item.quantidade)
         .toFixed(2)
@@ -137,14 +165,27 @@ function App() {
       return `${item.quantidade}x ${item.nome} - R$ ${subtotalItem}`
     })
 
+    const subtotalFormatado = subtotal.toFixed(2).replace(".", ",")
+    const taxaFormatada = taxaEntrega.toFixed(2).replace(".", ",")
     const totalFormatado = total.toFixed(2).replace(".", ",")
 
     const texto = [
       `Olá, ${loja.nome}! Quero fazer um pedido:`,
       "",
+      "*Pedido:*",
       ...linhas,
       "",
-      `Total: R$ ${totalFormatado}`,
+      `Subtotal: R$ ${subtotalFormatado}`,
+      `Taxa de entrega: R$ ${taxaFormatada}`,
+      `*Total: R$ ${totalFormatado}*`,
+      "",
+      "*Dados do cliente:*",
+      `Nome: ${cliente.nome.trim()}`,
+      `Endereço: ${cliente.endereco.trim()}`,
+      `Pagamento: ${cliente.pagamento}`,
+      ...(cliente.observacao.trim()
+        ? [`Observação: ${cliente.observacao.trim()}`]
+        : []),
     ].join("\n")
 
     const link = `https://wa.me/${loja.whatsapp}?text=${encodeURIComponent(texto)}`
@@ -379,7 +420,94 @@ function App() {
               </div>
             )}
 
-            <div className="flex items-center justify-between font-bold text-gray-900 dark:text-white mt-4">
+            {pedido.length > 0 && (
+              <div className="mt-5 space-y-3">
+                <h3 className="font-bold text-gray-900 dark:text-white">
+                  Seus dados
+                </h3>
+
+                <div>
+                  <label className="text-sm font-bold text-gray-700 dark:text-gray-200">
+                    Seu nome *
+                  </label>
+                  <input
+                    value={cliente.nome}
+                    onChange={(event) =>
+                      setCliente({ ...cliente, nome: event.target.value })
+                    }
+                    placeholder="Ex.: Maria Silva"
+                    className="w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-800 dark:text-gray-100 outline-none focus:border-gray-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-sm font-bold text-gray-700 dark:text-gray-200">
+                    Endereço de entrega *
+                  </label>
+                  <input
+                    value={cliente.endereco}
+                    onChange={(event) =>
+                      setCliente({
+                        ...cliente,
+                        endereco: event.target.value,
+                      })
+                    }
+                    placeholder="Rua, número, bairro"
+                    className="w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-800 dark:text-gray-100 outline-none focus:border-gray-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-sm font-bold text-gray-700 dark:text-gray-200">
+                    Forma de pagamento
+                  </label>
+                  <select
+                    value={cliente.pagamento}
+                    onChange={(event) =>
+                      setCliente({
+                        ...cliente,
+                        pagamento: event.target.value,
+                      })
+                    }
+                    className="w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-800 dark:text-gray-100 outline-none focus:border-gray-400"
+                  >
+                    <option>Pix</option>
+                    <option>Cartão na entrega</option>
+                    <option>Dinheiro</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-sm font-bold text-gray-700 dark:text-gray-200">
+                    Observação (opcional)
+                  </label>
+                  <input
+                    value={cliente.observacao}
+                    onChange={(event) =>
+                      setCliente({
+                        ...cliente,
+                        observacao: event.target.value,
+                      })
+                    }
+                    placeholder="Ex.: sem cebola, troco para R$ 50"
+                    className="w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-800 dark:text-gray-100 outline-none focus:border-gray-400"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="mt-5 space-y-1 text-sm text-gray-600 dark:text-gray-300">
+              <div className="flex items-center justify-between">
+                <span>Subtotal</span>
+                <span>R$ {subtotal.toFixed(2).replace(".", ",")}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Taxa de entrega</span>
+                <span>R$ {taxaEntrega.toFixed(2).replace(".", ",")}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between font-bold text-gray-900 dark:text-white mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
               <span>Total</span>
               <span>R$ {total.toFixed(2).replace(".", ",")}</span>
             </div>

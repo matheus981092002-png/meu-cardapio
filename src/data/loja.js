@@ -5,4 +5,5 @@ export const loja = {
   horario: "Aberto agora • 18h às 23h",
   endereco: "Sua cidade - SP",
   avaliacao: "4,9",
+  taxaEntrega: 5,
 }
