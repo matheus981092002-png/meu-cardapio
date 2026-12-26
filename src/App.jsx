@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react"
 import { pratos, categorias } from "./data/pratos"
+import { loja } from "./data/loja"
 
 function App() {
   const [pedido, setPedido] = useState(() => {
@@ -128,8 +129,28 @@ function App() {
   }
 
   function finalizar() {
+    const linhas = pedido.map((item) => {
+      const subtotalItem = (item.preco * item.quantidade)
+        .toFixed(2)
+        .replace(".", ",")
+
+      return `${item.quantidade}x ${item.nome} - R$ ${subtotalItem}`
+    })
+
     const totalFormatado = total.toFixed(2).replace(".", ",")
-    setMensagem(`Pedido finalizado! Total: R$ ${totalFormatado}. Obrigado!`)
+
+    const texto = [
+      `Olá, ${loja.nome}! Quero fazer um pedido:`,
+      "",
+      ...linhas,
+      "",
+      `Total: R$ ${totalFormatado}`,
+    ].join("\n")
+
+    const link = `https://wa.me/${loja.whatsapp}?text=${encodeURIComponent(texto)}`
+
+    window.open(link, "_blank")
+    setMensagem("Pedido enviado para o WhatsApp da loja. Obrigado!")
     setPedido([])
   }
 
@@ -139,10 +160,10 @@ function App() {
         <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Meu Cardápio
+              {loja.nome}
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Escolha seus itens e monte seu pedido
+              {loja.slogan}
             </p>
           </div>
 
@@ -175,7 +196,7 @@ function App() {
 
         <section className="bg-gray-900 dark:border dark:border-gray-800 text-white rounded-3xl p-8 mb-6">
           <h2 className="text-3xl font-bold">
-            Bem-vindo ao Meu Cardápio
+            Bem-vindo ao {loja.nome}
           </h2>
           <p className="text-gray-300 mt-2 max-w-xl">
             Escolha seus itens favoritos, monte seu pedido e finalize
@@ -185,15 +206,15 @@ function App() {
           <div className="flex flex-wrap gap-4 mt-6 text-sm text-gray-200">
             <span className="flex items-center gap-2">
               <Clock size={16} />
-              Aberto agora
+              {loja.horario}
             </span>
             <span className="flex items-center gap-2">
               <MapPin size={16} />
-              Sua localização
+              {loja.endereco}
             </span>
             <span className="flex items-center gap-2">
               <Star size={16} />
-              Avaliação 4,9
+              Avaliação {loja.avaliacao}
             </span>
           </div>
         </section>
@@ -366,9 +387,9 @@ function App() {
             {pedido.length > 0 && (
               <button
                 onClick={finalizar}
-                className="w-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold py-3 rounded-xl mt-4 hover:bg-gray-700 dark:hover:bg-gray-200 transition active:scale-95"
+                className="w-full bg-green-600 text-white font-bold py-3 rounded-xl mt-4 hover:bg-green-700 transition active:scale-95"
               >
-                Finalizar pedido
+                Enviar pedido no WhatsApp
               </button>
             )}
           </aside>
@@ -459,8 +480,8 @@ function App() {
 
       <footer className="border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 mt-10">
         <div className="max-w-6xl mx-auto px-6 py-6 text-sm text-gray-500 dark:text-gray-400 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>Meu Cardápio</span>
-          <span>Feito com React e Tailwind</span>
+          <span>{loja.nome}</span>
+          <span>Peça online e receba em casa</span>
         </div>
       </footer>
     </div>
